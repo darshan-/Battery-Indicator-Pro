@@ -1,0 +1,100 @@
+name: android-e2e
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit:
+    name: analyze + unit/widget tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - name: Run unit, controller and widget tests
+        run: flutter test test/ --reporter expanded
+
+  e2e:
+    name: emulator e2e (Android api 34)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - run: flutter pub get
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'android/**/*.gradle*') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Free runner disk for the emulator
+        run: |
+          # The emulator's userdata partition needs ~7 GB free at $HOME/.android/avd.
+          df -h / /home/runner
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /usr/local/share/chromium /usr/share/swift /opt/hostedtoolcache/CodeQL \
+            /usr/local/lib/node_modules 2>/dev/null || true
+          sudo apt-get clean
+          df -h / /home/runner
+      - name: Build debug APK before booting the emulator
+        run: |
+          flutter build apk --debug
+          # Keep a copy of the real app APK: `flutter test integration_test`
+          # overwrites build/.../app-debug.apk with its test-entrypoint build.
+          mkdir -p artifacts
+          cp build/app/outputs/flutter-apk/app-debug.apk artifacts/app-debug.apk
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run integration flow on Android emulator (api 34)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-metrics
+          disable-animations: true
+          script: bash scripts/ci_e2e.sh
+      - name: Dump emulator diagnostics on failure
+        if: failure()
+        run: |
+          mkdir -p artifacts
+          df -h / /home/runner > artifacts/df.txt || true
+          adb logcat -d > artifacts/logcat-failure.txt 2>/dev/null || true
+          adb shell dumpsys activity services > artifacts/services-failure.txt 2>/dev/null || true
+      - name: Upload e2e artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: artifacts/
+          if-no-files-found: warn
