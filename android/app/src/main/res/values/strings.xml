@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BatteryBot Pro</string>
+
+    <string name="widget_full">BatteryBot Full</string>
+    <string name="widget_circle">BatteryBot Circle</string>
+    <string name="widget_full_description">Level, temperature, charge estimate and progress at a glance.</string>
+    <string name="widget_circle_description">Battery level in a clean, colour-coded ring.</string>
+
+    <string name="channel_monitor">Ongoing status</string>
+    <string name="channel_monitor_desc">Quiet, persistent battery status notification</string>
+    <string name="channel_alerts">Battery alerts</string>
+    <string name="channel_alerts_desc">Threshold alarms with the default alarm sound</string>
+    <string name="channel_alerts_notify">Battery notices</string>
+    <string name="channel_alerts_notify_desc">Threshold alarms with the default notification sound</string>
+    <string name="channel_looping">Looping alarms</string>
+    <string name="channel_looping_desc">High-priority alarms that keep sounding until stopped</string>
+
+    <string name="alarm_stop">Stop</string>
+    <string name="alarm_dismiss">Dismiss</string>
+    <string name="widget_default_state">Battery</string>
+    <string name="share_file_title">Share BatteryBot data</string>
+</resources>

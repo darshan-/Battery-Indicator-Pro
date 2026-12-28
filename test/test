@@ -1,3 +1,0 @@
-#!/bin/bash
-
-javac -sourcepath . com/darshancomputing/BatteryIndicatorPro/Test.java && java -classpath . com.darshancomputing.BatteryIndicatorPro.Test
