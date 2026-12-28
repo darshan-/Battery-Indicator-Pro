@@ -97,9 +97,10 @@ def main():
     # Open the Settings tab from the bottom navigation.
     root = dump()
     save(root, 'widget_step1_app.xml')
-    settings = find(root, lambda n: text_of(n) == 'Settings')
+    settings = find(root, lambda n: text_of(n).split('\n')[0].strip() == 'Settings')
     if settings is None:
-        print('WIDGET_FAIL: Settings tab not found')
+        visible = [text_of(n) for n in root.iter('node') if text_of(n)] if root is not None else []
+        print('WIDGET_FAIL: Settings tab not found; visible:', visible[:12])
         return 1
     tap(settings)
     time.sleep(1.8)

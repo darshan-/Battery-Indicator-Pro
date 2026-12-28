@@ -89,8 +89,8 @@ jobs:
         run: |
           mkdir -p artifacts
           df -h / /home/runner > artifacts/df.txt || true
-          adb logcat -d > artifacts/logcat-failure.txt 2>/dev/null || true
-          adb shell dumpsys activity services > artifacts/services-failure.txt 2>/dev/null || true
+          timeout 20 adb logcat -d > artifacts/logcat-failure.txt 2>/dev/null || true
+          timeout 20 adb shell dumpsys activity services > artifacts/services-failure.txt 2>/dev/null || true
       - name: Upload e2e artifacts
         if: always()
         uses: actions/upload-artifact@v4
