@@ -138,8 +138,9 @@ def main():
                 root,
                 lambda n: other_pkg(n)
                 and n.attrib.get('clickable') == 'true'
-                and 'add' in text_of(n).lower()
-                and 'cancel' not in text_of(n).lower(),
+                and any(w in text_of(n).lower() for w in ('add', 'pin'))
+                and 'cancel' not in text_of(n).lower()
+                and 'pick' not in text_of(n).lower(),
             )
         if confirm is not None:
             print('TAP_DIALOG_CONFIRM', text_of(confirm), center(confirm))
